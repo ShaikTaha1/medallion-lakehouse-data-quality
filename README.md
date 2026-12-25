@@ -115,3 +115,14 @@ Run `python benchmarks/duckdb_compare.py` (requires optional `duckdb`). Measured
 | 25,000 | 29.86 ms | 13.04 ms | 7,969.45 ms | **3.35 ms** |
 
 Key takeaway: row-by-row `executemany` favors SQLite, whereas columnar `GROUP BY` aggregation is **3.3–3.9× faster** in DuckDB at 10k–25k rows (production DuckDB pipelines bulk-load via Parquet/Arrow rather than `executemany`).
+
+## Local Docker Compose Stack
+
+Copy `.env.example` to `.env` (never commit `.env`), then start the local Postgres 16 database and pipeline runner:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Outputs are written to `./out/lakehouse.db` and `./out/reports/` (`dq_report.json` and `run_summary.md`).
