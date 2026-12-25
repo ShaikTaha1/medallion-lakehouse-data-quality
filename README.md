@@ -48,6 +48,10 @@ python3 -m unittest discover -s tests -v
 
 ## Architecture Decisions & Measured Benchmarks
 
+<p align="center">
+  <img src="./assets/benchmark-throughput.svg" alt="Measured Medallion Lakehouse Pipeline Throughput and Latency" width="100%" />
+</p>
+
 - **Design Record:** [`docs/ADR-001-lakehouse-design.md`](docs/ADR-001-lakehouse-design.md) — covers immutable SHA-256 ingestion ledger, quarantine vs. crash-all trade-offs, deterministic Silver/SCD2 rebuild rationale, known scale limits, and migration path to Delta Lake / Snowflake.
 - **Failure-Mode Tests:** [`tests/test_failure_modes.py`](tests/test_failure_modes.py) — verifies `WARN` gate triggering above 40% quarantine ratio and out-of-order delayed replays never overwriting newer `updated_at` state.
 
