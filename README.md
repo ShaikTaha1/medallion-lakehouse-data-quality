@@ -93,6 +93,12 @@ medallion-lakehouse-data-quality/
 └── pyproject.toml
 ```
 
+## Production Deployment & Governance
+
+- **Container:** [`Dockerfile`](Dockerfile) — slim Python 3.12 image running as a non-root user.
+- **Azure IaC Blueprint:** [`infra/terraform/main.tf`](infra/terraform/main.tf) — ADLS Gen2 hierarchical-namespace storage with TLS 1.2, disabled public network access, and `bronze` / `silver` / `gold` / `quarantine` zones.
+- **Governance:** [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
 ## Author
 
 **Taha Shaik** — Data Engineer & AI Agents Builder  
