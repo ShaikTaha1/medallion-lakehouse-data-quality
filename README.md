@@ -103,3 +103,15 @@ medallion-lakehouse-data-quality/
 
 **Taha Shaik** — Data Engineer & AI Agents Builder  
 [LinkedIn](https://www.linkedin.com/in/shaiktaha) · [GitHub](https://github.com/ShaikTaha1)
+
+## Optional DuckDB vs SQLite Comparison
+
+Run `python benchmarks/duckdb_compare.py` (requires optional `duckdb`). Measured locally with `DuckDB 2.0.1` and `SQLite 3.45.3`:
+
+| Rows | SQLite ingest (WAL) | SQLite `GROUP BY` | DuckDB `executemany` | DuckDB `GROUP BY` |
+|---:|---:|---:|---:|---:|
+| 1,000 | 2.32 ms | 0.49 ms | 281.44 ms | 7.51 ms |
+| 10,000 | 11.85 ms | 5.16 ms | 2,125.47 ms | **1.58 ms** |
+| 25,000 | 29.86 ms | 13.04 ms | 7,969.45 ms | **3.35 ms** |
+
+Key takeaway: row-by-row `executemany` favors SQLite, whereas columnar `GROUP BY` aggregation is **3.3–3.9× faster** in DuckDB at 10k–25k rows (production DuckDB pipelines bulk-load via Parquet/Arrow rather than `executemany`).

@@ -6,7 +6,7 @@ import csv
 import hashlib
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +23,7 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def _file_sha256(path: Path) -> str:
@@ -36,7 +36,7 @@ def _parse_iso_ts(value: str) -> datetime:
         normalized = normalized[:-1] + "+00:00"
     dt = datetime.fromisoformat(normalized)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt
 
 
@@ -108,8 +108,8 @@ def validate_record(row: dict[str, str]) -> tuple[dict[str, Any] | None, tuple[s
             "currency": currency,
             "status": status,
             "discount_code": discount_code,
-            "order_ts": order_dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "updated_at": updated_dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "order_ts": order_dt.astimezone(UTC).isoformat().replace("+00:00", "Z"),
+            "updated_at": updated_dt.astimezone(UTC).isoformat().replace("+00:00", "Z"),
         },
         None,
     )
@@ -333,7 +333,7 @@ def build_gold_star_schema(conn: sqlite3.Connection) -> None:
                 """,
                 (cid, cname, ctier, eff),
             )
-            active_customer_sk[cid] = (int(cur.lastrowid), cname, ctier)
+            active_customer_sk[cid] = (int(cur.lastrowid or 0), cname, ctier)
         else:
             sk, prev_name, prev_tier = current
             if (cname, ctier) != (prev_name, prev_tier):
@@ -349,7 +349,7 @@ def build_gold_star_schema(conn: sqlite3.Connection) -> None:
                     """,
                     (cid, cname, ctier, eff),
                 )
-                active_customer_sk[cid] = (int(cur.lastrowid), cname, ctier)
+                active_customer_sk[cid] = (int(cur.lastrowid or 0), cname, ctier)
 
     silver_rows = conn.execute(
         """
