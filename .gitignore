@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+artifacts/*.db
+artifacts/*.db-journal
+artifacts/*.db-wal
+artifacts/dq_report.json
+artifacts/run_summary.md
+.DS_Store

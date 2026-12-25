@@ -1,0 +1,6 @@
+order_id,customer_id,customer_name,customer_tier,product_id,product_name,category,quantity,unit_price,currency,status,order_ts,updated_at,discount_code
+ORD-1003,C-003,Maple Logistics,standard,P-30,Edge Gateway Mini,Hardware,1,299.00,USD,refunded,2026-12-01T13:20:00Z,2026-12-02T08:45:00Z,
+ORD-1006,C-001,Northwind Retail,enterprise,P-40,AI Governance Pack,Software,10,120.00,USD,completed,2026-12-02T10:05:00Z,2026-12-02T10:05:00Z,WINTER10
+ORD-1007,C-004,Boreal Energy,pro,P-20,Analytics Pro Seat,Software,3,79.00,USD,completed,2026-12-02T12:10:00Z,2026-12-02T12:10:00Z,
+ORD-1008,C-002,Lakeshore Health,pro,P-10,Cloud Sensor Kit,Hardware,0,149.50,USD,completed,2026-12-02T13:00:00Z,2026-12-02T13:00:00Z,
+ORD-1009,C-004,Boreal Energy,pro,P-30,Edge Gateway Mini,Hardware,2,299.00,USD,mystery_status,2026-12-02T14:30:00Z,2026-12-02T14:30:00Z,

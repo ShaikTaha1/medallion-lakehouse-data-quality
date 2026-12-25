@@ -1,0 +1,7 @@
+order_id,customer_id,customer_name,customer_tier,product_id,product_name,category,quantity,unit_price,currency,status,order_ts,updated_at
+ORD-1001,C-001,Northwind Retail,standard,P-10,Cloud Sensor Kit,Hardware,2,149.50,USD,completed,2026-12-01T09:15:00Z,2026-12-01T09:15:00Z
+ORD-1002,C-002,Lakeshore Health,pro,P-20,Analytics Pro Seat,Software,5,79.00,USD,pending,2026-12-01T10:00:00Z,2026-12-01T10:00:00Z
+ORD-1002,C-002,Lakeshore Health,pro,P-20,Analytics Pro Seat,Software,5,79.00,USD,completed,2026-12-01T10:00:00Z,2026-12-01T11:30:00Z
+ORD-1003,C-003,Maple Logistics,standard,P-30,Edge Gateway Mini,Hardware,1,299.00,USD,completed,2026-12-01T13:20:00Z,2026-12-01T13:20:00Z
+ORD-1004,C-001,Northwind Retail,standard,P-10,Cloud Sensor Kit,Hardware,1,-25.00,USD,completed,2026-12-01T14:00:00Z,2026-12-01T14:00:00Z
+ORD-1005,,Unknown Buyer,standard,P-30,Edge Gateway Mini,Hardware,1,299.00,USD,completed,2026-12-01T15:10:00Z,2026-12-01T15:10:00Z
