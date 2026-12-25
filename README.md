@@ -1,0 +1,82 @@
+# Medallion Lakehouse & Data Quality Pipeline
+
+[![CI](https://github.com/ShaikTaha1/medallion-lakehouse-data-quality/actions/workflows/ci.yml/badge.svg)](https://github.com/ShaikTaha1/medallion-lakehouse-data-quality/actions)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-SQLite%20%7C%20Snowflake%20%7C%20Databricks-4479A1?style=flat-square)
+![Airflow](https://img.shields.io/badge/Airflow-DAG%20Included-017CEE?style=flat-square&logo=apacheairflow&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+
+An end-to-end, locally runnable **Bronze → Silver → Gold** medallion lakehouse pipeline written in Python and SQL with **zero third-party runtime dependencies**. It demonstrates production data engineering patterns—idempotent ingestion, schema-drift detection, dead-letter quarantine, SCD Type 2 customer history, automated data quality gates, and star-schema marts—alongside a ready-to-adapt Apache Airflow DAG and Snowflake/Databricks portability notes.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Raw CSV Batches\n(batch_01, batch_02)"] --> B["Bronze Layer\nbronze_orders\n(append-only + ingestion metadata)"]
+    B --> C["Schema Drift Check\n& Record Validation"]
+    C -->|"valid & deduped"| D["Silver Layer\nsilver_orders (upsert)\ndim_customer (SCD Type 2)"]
+    C -->|"invalid records"| Q["Quarantine\nquarantine_orders\n(reason + raw payload)"]
+    D --> E["Data Quality Gates\nnot-null, PK unique, bounds,\nreconciliation, freshness"]
+    E -->|"PASS / WARN"| F["Gold Star Schema\ndim_product, dim_date,\nfact_orders, mart_daily_revenue"]
+    E --> G["Audit Artifacts\ndq_report.json\nrun_summary.md"]
+```
+
+## Key Features
+
+- **Idempotent Bronze Ingestion:** Tracks file hashes (`sha256`), batch IDs, ingestion timestamps, and source filenames so re-running the same batch never duplicates raw loads.
+- **Schema Evolution & Drift Detection:** Compares incoming CSV headers against the baseline contract (`expected_columns`) and records additive columns (e.g., `discount_code` appearing in `batch_02.csv`) without breaking downstream jobs.
+- **Dead-Letter Quarantine:** Routes malformed records (missing required IDs, negative unit prices, invalid statuses, bad timestamps) to `quarantine_orders` with structured failure reasons instead of silently dropping rows or crashing the batch.
+- **Silver Deduplication & SCD Type 2:** Deduplicates replayed `order_id` records by latest `updated_at` timestamp and maintains historical customer tier changes (`effective_from`, `effective_to`, `is_current`) in `dim_customer`.
+- **Automated Data Quality Gates:** Evaluates 6 checks (PK uniqueness, required-field completeness, accepted status domain, non-negative amount bounds, referential integrity, and Bronze = Silver + Quarantine row reconciliation) and writes `artifacts/dq_report.json` + `artifacts/run_summary.md`.
+- **Gold Star Schema & Analytics Marts:** Populates `dim_product`, `dim_date`, `fact_orders`, and SQL views `mart_daily_revenue` and `mart_category_performance`.
+- **Airflow & Cloud Portability:** Includes [`dags/medallion_lakehouse_dag.py`](dags/medallion_lakehouse_dag.py) and [`docs/cloud_mapping.md`](docs/cloud_mapping.md) mapping each layer directly to **Azure/Databricks Delta Lake** and **Snowflake**.
+
+## Quick Start
+
+Requires only **Python 3.11+** (uses the standard library `sqlite3` engine):
+
+```bash
+# Run the full medallion pipeline over the sample batches
+python3 -m lakehouse.cli run --input-dir data/batches --db artifacts/lakehouse.db --report-dir artifacts
+
+# Inspect the generated summary report
+cat artifacts/run_summary.md
+
+# Run the automated test suite (works with unittest or pytest)
+python3 -m unittest discover -s tests -v
+```
+
+## Sample Data Edge Cases Covered
+
+| Batch | Edge Case | How the Pipeline Handles It |
+| --- | --- | --- |
+| `batch_01.csv` | Duplicate `order_id` (`ORD-1002`) | Deduplicates by keeping the latest `updated_at` record in Silver |
+| `batch_01.csv` | Negative `unit_price` (`ORD-1004`) | Routed to `quarantine_orders` with `INVALID_PRICE` |
+| `batch_01.csv` | Missing `customer_id` (`ORD-1005`) | Routed to `quarantine_orders` with `MISSING_REQUIRED_FIELD` |
+| `batch_02.csv` | New column `discount_code` | Logged as `schema_drift` (`added_columns: ["discount_code"]`) without failing |
+| `batch_02.csv` | Customer tier upgrade (`C-001`: standard → enterprise) | Closes prior SCD Type 2 row and inserts new current version |
+| `batch_02.csv` | Late-arriving update to `ORD-1003` (`completed` → `refunded`) | Upserts Silver & Gold `fact_orders` idempotently |
+
+## Repository Structure
+
+```text
+medallion-lakehouse-data-quality/
+├── .github/workflows/ci.yml        # Automated CI running tests + pipeline smoke check
+├── dags/medallion_lakehouse_dag.py # Apache Airflow orchestration DAG template
+├── data/batches/                   # Realistic multi-batch CSV datasets with edge cases
+├── docs/cloud_mapping.md           # Snowflake & Databricks Delta Lake equivalents
+├── lakehouse/
+│   ├── cli.py                      # CLI entrypoint (`run`, `status`)
+│   ├── config.py                   # Pipeline contract & quality thresholds
+│   ├── pipeline.py                 # Bronze → Silver → Gold execution engine
+│   ├── quality.py                  # Data quality gate evaluator & report writers
+│   └── schema.sql                  # DDL for Bronze, Silver, Quarantine, and Gold layers
+├── tests/test_pipeline.py          # Unit & end-to-end integration tests
+├── LICENSE
+└── pyproject.toml
+```
+
+## Author
+
+**Taha Shaik** — Data Engineer & AI Agents Builder  
+[LinkedIn](https://www.linkedin.com/in/shaiktaha) · [GitHub](https://github.com/ShaikTaha1)
